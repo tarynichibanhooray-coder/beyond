@@ -79,7 +79,6 @@ class PsiAgent:
                 label="morrison.reflect",
                 model=settings.anthropic_model,
                 max_tokens=350,
-                temperature=0.9,
                 system=apply_locale_system(PSI_REFLECT, ctx.locale),
                 messages=[
                     {

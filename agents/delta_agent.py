@@ -100,7 +100,6 @@ class DeltaAgent:
                 label="kierkegaard.reflect",
                 model=settings.anthropic_model,
                 max_tokens=350,
-                temperature=0.9,
                 system=apply_locale_system(KIERKEGAARD_REFLECT, ctx.locale),
                 messages=[
                     {
@@ -151,7 +150,6 @@ class DeltaAgent:
                 label="kierkegaard.final",
                 model=settings.anthropic_model,
                 max_tokens=400,
-                temperature=0.85,
                 system=apply_locale_system(DELTA_FINAL_SYSTEM, locale),
                 messages=[
                     {

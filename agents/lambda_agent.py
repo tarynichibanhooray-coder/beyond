@@ -65,7 +65,6 @@ class LambdaAgent:
                 label="blake.reflect",
                 model=settings.anthropic_model,
                 max_tokens=280,
-                temperature=0.9,
                 system=apply_locale_system(LAMBDA_REFLECT, ctx.locale),
                 messages=[
                     {

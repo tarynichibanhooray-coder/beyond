@@ -66,7 +66,6 @@ class ArabiAgent:
                 label="arabi.reflect",
                 model=settings.anthropic_model,
                 max_tokens=280,
-                temperature=0.9,
                 system=apply_locale_system(ARABI_REFLECT, ctx.locale),
                 messages=[
                     {
