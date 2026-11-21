@@ -10,6 +10,7 @@ from agents._reflect_coerce import coerce_psi_reflect
 from agents._speak import call_speak, speak_user_block
 from prompt_training.prompts import MORRISON_SPEAK, PSI_REFLECT
 from config import settings
+from prompt_training.system_blocks import rebase_system
 from utils.locale import apply_locale_system, normalize_locale
 from models import (
     ConversationLine,
@@ -68,6 +69,9 @@ def _mock_speak(
 class PsiAgent:
     member_id = "morrison"
 
+    def __init__(self, roster: list | None = None) -> None:
+        self._roster = roster
+
     async def reflect(self, ctx: TurnContext) -> PsiOutput:
         client = get_anthropic_client()
         if client is None:
@@ -79,7 +83,7 @@ class PsiAgent:
                 label="morrison.reflect",
                 model=settings.anthropic_model,
                 max_tokens=350,
-                system=apply_locale_system(PSI_REFLECT, ctx.locale),
+                system=apply_locale_system(rebase_system(PSI_REFLECT, self._roster), ctx.locale),
                 messages=[
                     {
                         "role": "user",
@@ -114,6 +118,6 @@ class PsiAgent:
         user = speak_user_block(ctx, self.member_id, reflections, conversation)
 
         def _call() -> str:
-            return call_speak(MORRISON_SPEAK, user, label="morrison.speak", max_tokens=350, locale=ctx.locale)
+            return call_speak(rebase_system(MORRISON_SPEAK, self._roster), user, label="morrison.speak", max_tokens=350, locale=ctx.locale)
 
         return await asyncio.to_thread(_call)

@@ -1,18 +1,41 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from config import settings
+from council_members import COUNCILS as _COUNCILS
+from council_members import MEMBERS as _NEW_MEMBERS
 
-CouncilMemberId = Literal["arabi", "blake", "morrison", "kierkegaard"]
-
-ALL_MEMBERS: tuple[CouncilMemberId, ...] = (
+CouncilMemberId = Literal[
     "arabi",
     "blake",
     "morrison",
     "kierkegaard",
-)
+    "montaigne",
+    "murdoch",
+    "frankl",
+    "spinoza",
+    "leguin",
+    "addams",
+    "hanh",
+    "dubois",
+    "oliver",
+    "fromm",
+    "arendt",
+    "james",
+    "buber",
+    "dewey",
+]
+
+LEGACY_MEMBERS: tuple[str, ...] = ("arabi", "blake", "morrison", "kierkegaard")
+
+ALL_MEMBERS: tuple[CouncilMemberId, ...] = (
+    *LEGACY_MEMBERS,
+    *_NEW_MEMBERS,
+)  # type: ignore[assignment]
 
 DEFAULT_ROSTER: tuple[CouncilMemberId, ...] = (
     "arabi",
@@ -104,6 +127,19 @@ MEMBER_PROFILES: dict[CouncilMemberId, MemberProfile] = {
 }
 
 
+for _member_id, _m in _NEW_MEMBERS.items():
+    MEMBER_PROFILES[_member_id] = MemberProfile(  # type: ignore[index]
+        id=_member_id,  # type: ignore[arg-type]
+        glyph=_m["glyph"],
+        name=_m["name"],
+        years=_m["years"],
+        role=_m["role_en"],
+        bio_role=_m["bio_role_en"],
+        bio_pro=_m["bio_pro_en"],
+        css_class=_m["css_class"],
+    )
+
+
 def parse_roster(raw: str | None = None) -> list[CouncilMemberId]:
     text = (raw if raw is not None else settings.council_roster).strip()
     if not text:
@@ -120,6 +156,34 @@ def parse_roster(raw: str | None = None) -> list[CouncilMemberId]:
     return ids
 
 
+ROTATION_TIMEZONE = "America/Mexico_City"
+
+
+def _rotation_clock() -> timezone | ZoneInfo:
+    try:
+        return ZoneInfo(ROTATION_TIMEZONE)
+    except ZoneInfoNotFoundError:
+        # No tz database on this host. Mexico City has been UTC-6 all year since October 2022.
+        return timezone(timedelta(hours=-6))
+
+
+def rotation_index(now: datetime | None = None) -> int:
+    """Which council is seated this hour: one per hour, in COUNCILS order, by Mexico City time."""
+    local = (now or datetime.now(timezone.utc)).astimezone(_rotation_clock())
+    return local.hour % len(_COUNCILS)
+
+
+def current_roster(now: datetime | None = None) -> list[CouncilMemberId]:
+    """The council for a session starting now.
+
+    COUNCIL_ROSTER, when set, pins one council. Otherwise the council rotates by the hour.
+    A session reads this once, when it is created, so its council never changes mid-session.
+    """
+    if settings.council_roster.strip():
+        return parse_roster()
+    return list(_COUNCILS[rotation_index(now)]["members"])  # type: ignore[return-value]
+
+
 def display_name(member_id: CouncilMemberId) -> str:
     return MEMBER_PROFILES[member_id].name
 
@@ -129,8 +193,21 @@ def display_label(member_id: CouncilMemberId) -> str:
     return f"{profile.glyph} {profile.name}"
 
 
+COLOR_SLOTS = ("arabi", "morrison", "kierkegaard")
+
+
 def member_profiles_for_roster(roster: list[CouncilMemberId] | None = None) -> list[dict]:
     roster = roster or parse_roster()
+    profiles = _profiles_for_roster(roster)
+    # The UI has three colour seats. A member without one (Blake) takes whichever is free.
+    free = [slot for slot in COLOR_SLOTS if slot not in {p["css_class"] for p in profiles}]
+    for profile in profiles:
+        if profile["css_class"] not in COLOR_SLOTS and free:
+            profile["css_class"] = free.pop(0)
+    return profiles
+
+
+def _profiles_for_roster(roster: list[CouncilMemberId]) -> list[dict]:
     return [
         {
             "id": profile.id,

@@ -606,8 +606,10 @@
     }
 
     function setAuraForSpeaker(speaker) {
-      if (speaker === "arabi" || speaker === "morrison" || speaker === "kierkegaard") {
-        setAura(speaker);
+      const m = councilMembers.find((x) => x.id === speaker);
+      const slot = m ? m.css_class : speaker;
+      if (slot === "arabi" || slot === "morrison" || slot === "kierkegaard") {
+        setAura(slot);
       }
     }
 
@@ -632,6 +634,11 @@
         "<p class=\"years\">" + escapeHtml(m.years) + "</p>" +
         "</div></article>"
       ).join("");
+      ["arabi", "morrison", "kierkegaard"].forEach((slot) => {
+        const member = councilMembers.find((m) => m.css_class === slot);
+        const glyphEl = document.querySelector(".thinking-node.n-" + slot + " text");
+        if (member && glyphEl) glyphEl.textContent = member.glyph;
+      });
     }
 
     async function loadCouncilConfig() {
@@ -1367,7 +1374,7 @@
       for (let i = 0; i < councilRoster.length; i += 1) {
         const memberId = councilRoster[i];
         if (i > 0) await pauseBetweenSpeakers();
-        const field = REFLECTION_FIELD[memberId];
+        const field = REFLECTION_FIELD[memberId] || "read";
         const fromMap = reflections[memberId] || {};
         const fromLegacy = event[memberId + "_reflection"] || {};
         const text = firstSentences((field && (fromMap[field] || fromLegacy[field])) || "", 2);

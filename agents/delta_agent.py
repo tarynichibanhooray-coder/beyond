@@ -10,6 +10,7 @@ from agents._reflect_coerce import coerce_kierkegaard_reflect
 from agents._speak import call_speak, speak_user_block
 from prompt_training.prompts import DELTA_FINAL_SYSTEM, KIERKEGAARD_REFLECT, KIERKEGAARD_SPEAK
 from config import settings
+from prompt_training.system_blocks import rebase_system
 from utils.locale import apply_locale_system, normalize_locale
 from models import (
     ConversationLine,
@@ -89,6 +90,9 @@ def _mock_delta_final(history_summary: str, locale: str = "en") -> DeltaFinal:
 class DeltaAgent:
     member_id = "kierkegaard"
 
+    def __init__(self, roster: list | None = None) -> None:
+        self._roster = roster
+
     async def reflect(self, ctx: TurnContext) -> KierkegaardReflection:
         client = get_anthropic_client()
         if client is None:
@@ -100,7 +104,7 @@ class DeltaAgent:
                 label="kierkegaard.reflect",
                 model=settings.anthropic_model,
                 max_tokens=350,
-                system=apply_locale_system(KIERKEGAARD_REFLECT, ctx.locale),
+                system=apply_locale_system(rebase_system(KIERKEGAARD_REFLECT, self._roster), ctx.locale),
                 messages=[
                     {
                         "role": "user",
@@ -135,7 +139,7 @@ class DeltaAgent:
         user = speak_user_block(ctx, self.member_id, reflections, conversation)
 
         def _call() -> str:
-            return call_speak(KIERKEGAARD_SPEAK, user, label="kierkegaard.speak", max_tokens=350, locale=ctx.locale)
+            return call_speak(rebase_system(KIERKEGAARD_SPEAK, self._roster), user, label="kierkegaard.speak", max_tokens=350, locale=ctx.locale)
 
         return await asyncio.to_thread(_call)
 
@@ -150,7 +154,7 @@ class DeltaAgent:
                 label="kierkegaard.final",
                 model=settings.anthropic_model,
                 max_tokens=400,
-                system=apply_locale_system(DELTA_FINAL_SYSTEM, locale),
+                system=apply_locale_system(rebase_system(DELTA_FINAL_SYSTEM, self._roster), locale),
                 messages=[
                     {
                         "role": "user",

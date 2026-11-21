@@ -10,6 +10,7 @@ from agents._reflect_coerce import coerce_arabi_reflect
 from agents._speak import call_speak, speak_user_block
 from prompt_training.prompts import ARABI_REFLECT, ARABI_SPEAK
 from config import settings
+from prompt_training.system_blocks import rebase_system
 from utils.locale import apply_locale_system, normalize_locale
 from models import ArabiOutput, ConversationLine, TurnContext
 
@@ -55,6 +56,9 @@ def _mock_speak(
 class ArabiAgent:
     member_id = "arabi"
 
+    def __init__(self, roster: list | None = None) -> None:
+        self._roster = roster
+
     async def reflect(self, ctx: TurnContext) -> ArabiOutput:
         client = get_anthropic_client()
         if client is None:
@@ -66,7 +70,7 @@ class ArabiAgent:
                 label="arabi.reflect",
                 model=settings.anthropic_model,
                 max_tokens=280,
-                system=apply_locale_system(ARABI_REFLECT, ctx.locale),
+                system=apply_locale_system(rebase_system(ARABI_REFLECT, self._roster), ctx.locale),
                 messages=[
                     {
                         "role": "user",
@@ -101,6 +105,6 @@ class ArabiAgent:
         user = speak_user_block(ctx, self.member_id, reflections, conversation)
 
         def _call() -> str:
-            return call_speak(ARABI_SPEAK, user, label="arabi.speak", locale=ctx.locale)
+            return call_speak(rebase_system(ARABI_SPEAK, self._roster), user, label="arabi.speak", locale=ctx.locale)
 
         return await asyncio.to_thread(_call)

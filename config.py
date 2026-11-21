@@ -21,8 +21,9 @@ class Settings(BaseSettings):
     transcript_dir: Path = Field(default=Path("transcripts"))
     # Daily token cap (UTC day).
     token_budget: int = 600_000
-    # Comma-separated exactly 3 council member ids (arabi, blake, morrison, kierkegaard)
-    council_roster: str = "arabi,morrison,kierkegaard"
+    # Empty (the default): the council rotates by the hour (see agents/roster.py).
+    # Set to exactly 3 comma-separated member ids to pin one council instead.
+    council_roster: str = ""
 
 
 settings = Settings()

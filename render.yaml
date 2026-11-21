@@ -22,8 +22,6 @@ services:
         value: "600000"
       - key: ANTHROPIC_MODEL
         value: claude-sonnet-4-6
-      - key: COUNCIL_ROSTER
-        value: arabi,morrison,kierkegaard
       - key: SESSION_DURATION_SECONDS
         value: "180"
       - key: TRANSCRIPT_DIR

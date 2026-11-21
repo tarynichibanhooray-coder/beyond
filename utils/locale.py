@@ -3,6 +3,8 @@ from __future__ import annotations
 import threading
 from typing import Any, Literal
 
+from council_members import MEMBERS as NEW_MEMBERS
+
 Locale = Literal["en", "es"]
 
 SPANISH_DIALOGUE_INSTRUCTION = """
@@ -151,6 +153,18 @@ COUNCIL_PROFILE_I18N: dict[Locale, dict[str, dict[str, str]]] = {
         },
     },
 }
+
+for _member_id, _m in NEW_MEMBERS.items():
+    COUNCIL_PROFILE_I18N["en"][_member_id] = {
+        "role": _m["role_en"],
+        "bio_role": _m["bio_role_en"],
+        "bio_pro": _m["bio_pro_en"],
+    }
+    COUNCIL_PROFILE_I18N["es"][_member_id] = {
+        "role": _m["role_es"],
+        "bio_role": _m["bio_role_es"],
+        "bio_pro": _m["bio_pro_es"],
+    }
 
 EXPORT_UI: dict[Locale, dict[str, str]] = {
     "en": {

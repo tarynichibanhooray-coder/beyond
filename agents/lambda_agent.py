@@ -10,6 +10,7 @@ from agents._reflect_coerce import coerce_lambda_reflect
 from agents._speak import call_speak, speak_user_block
 from prompt_training.prompts import BLAKE_SPEAK, LAMBDA_REFLECT
 from config import settings
+from prompt_training.system_blocks import rebase_system
 from utils.locale import apply_locale_system, normalize_locale
 from models import (
     ConversationLine,
@@ -54,6 +55,9 @@ def _mock_speak(
 class LambdaAgent:
     member_id = "blake"
 
+    def __init__(self, roster: list | None = None) -> None:
+        self._roster = roster
+
     async def reflect(self, ctx: TurnContext) -> LambdaOutput:
         client = get_anthropic_client()
         if client is None:
@@ -65,7 +69,7 @@ class LambdaAgent:
                 label="blake.reflect",
                 model=settings.anthropic_model,
                 max_tokens=280,
-                system=apply_locale_system(LAMBDA_REFLECT, ctx.locale),
+                system=apply_locale_system(rebase_system(LAMBDA_REFLECT, self._roster), ctx.locale),
                 messages=[
                     {
                         "role": "user",
@@ -100,6 +104,6 @@ class LambdaAgent:
         user = speak_user_block(ctx, self.member_id, reflections, conversation)
 
         def _call() -> str:
-            return call_speak(BLAKE_SPEAK, user, label="blake.speak", locale=ctx.locale)
+            return call_speak(rebase_system(BLAKE_SPEAK, self._roster), user, label="blake.speak", locale=ctx.locale)
 
         return await asyncio.to_thread(_call)

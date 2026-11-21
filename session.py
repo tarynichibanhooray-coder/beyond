@@ -7,9 +7,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from agents.council import AgentCouncil, DISPLAY_NAMES
-from agents.roster import parse_roster
-from agents.delta_agent import DeltaAgent
+from agents.council import AgentCouncil, DISPLAY_NAMES, make_chair
+from agents.roster import current_roster
 from config import settings
 from models import CouncilTurnResult, DeltaFinal, TurnContext
 from utils.logger import get_logger
@@ -31,9 +30,9 @@ class SessionManager:
     usage: UsageLedger = field(default_factory=UsageLedger)
 
     def __post_init__(self) -> None:
-        self.council_roster = parse_roster()
+        self.council_roster = current_roster()
         self._council = AgentCouncil(self.council_roster)
-        self._delta = DeltaAgent()
+        self._chair = make_chair(self.council_roster)
         self._start_monotonic: float | None = None
 
     def elapsed(self) -> float:
@@ -132,7 +131,7 @@ class SessionManager:
     async def end_session(self, locale: str = "en") -> DeltaFinal:
         summary = json.dumps(self.conversation_history, default=str)
         with bind_usage_ledger(self.usage):
-            final = await self._delta.final_question(summary, locale=locale)
+            final = await self._chair.final_question(summary, locale=locale)
         cleaned = scrub_title_echo(limit_question_sentences(final.final_question))
         if cleaned != final.final_question:
             final = final.model_copy(update={"final_question": cleaned})

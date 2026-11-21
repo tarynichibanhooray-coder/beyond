@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import ArabiOutput, KierkegaardReflection, LambdaOutput, PsiOutput
+from models import ArabiOutput, KierkegaardReflection, LambdaOutput, MemberReflection, PsiOutput
 
 
 def _first_str(data: dict[str, Any], *keys: str) -> str | None:
@@ -146,7 +146,20 @@ def coerce_lambda_reflect(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def coerce_member_reflect(data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "read": _first_str(data, "read", "main_read", "observation")
+        or "There is real feeling in what they said, even where the words ran out.",
+        "note_one": _first_str(data, "note_one", "note_a")
+        or "What they said stands on its own; nothing here needs decoding.",
+        "note_two": _first_str(data, "note_two", "note_b")
+        or "Whatever they say next is theirs to say.",
+        "color_intensity": _first_int(data, "color_intensity", "intensity"),
+    }
+
+
 REFLECT_COERCERS = {
+    MemberReflection: coerce_member_reflect,
     KierkegaardReflection: coerce_kierkegaard_reflect,
     ArabiOutput: coerce_arabi_reflect,
     PsiOutput: coerce_psi_reflect,
@@ -154,6 +167,7 @@ REFLECT_COERCERS = {
 }
 
 REFLECT_COERCERS_BY_NAME = {
+    "MemberReflection": coerce_member_reflect,
     "KierkegaardReflection": coerce_kierkegaard_reflect,
     "ArabiOutput": coerce_arabi_reflect,
     "PsiOutput": coerce_psi_reflect,

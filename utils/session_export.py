@@ -124,7 +124,7 @@ def _render_turn(
     for member_id in roster:
         profile = member_map.get(member_id, {"id": member_id, "name": member_id, "css_class": member_id})
         css_class = profile.get("css_class") or member_id
-        field = REFLECTION_FIELD.get(member_id, "")
+        field = REFLECTION_FIELD.get(member_id, "read")
         reflection = reflections.get(member_id) or {}
         text = reflection.get(field, "") if field else ""
         thought_cards.append(

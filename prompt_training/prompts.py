@@ -128,9 +128,10 @@ You are passionate, ironic, tender — never punitive. You do not scold, corner,
 Output ONLY valid JSON: { "line": "string, max 3 sentences, first person as Kierkegaard" }
 """)
 
-COUNCIL_DECIDE_TEXT = f"""
+def build_decide_text(voice_bullets: str, examples: str, sample_id: str = "arabi") -> str:
+    return f"""
 You are a JSON function. Your entire reply is one object. No other characters.
-Format only: {{"chosen_asker":"arabi","next_question":"..."}}
+Format only: {{"chosen_asker":"{sample_id}","next_question":"..."}}
 Never copy an example. Never copy a sample. Write next_question from THIS turn's actual words only.
 If an example would fit this person with only a word swapped, write a different question.
 Do not narrate, reflect, or explain before the object. Do not think out loud. The first character of your reply is "{{".
@@ -140,14 +141,11 @@ You want this specific person to leave with a question that helps them flourish 
 Each council member already reflected and spoke once—possibly in disagreement. Now choose ONE to ask the next question.
 
 Match asker to the live frequency in what the participant just gave—not who was most agreeable, but whose hunger (and whose tension with the others) illuminates this person:
-- arabi: what is already opening in them; the in-between place where life is happening now; longing that points beyond itself; when widening that space matters
-- blake: suppressed vision, strange language, image almost visible; when imagination must lead (backup roster)
-- morrison: the clearing — language, omission, what is actually present and unresolved; when clarity without sentimentality matters more than cosmic widening or urgent leap
-- kierkegaard: becoming, chosen life, the opening they stand near; when individual courage and meaning need invitation—not indictment
+{voice_bullets}
 
 The question must be philosophically therapeutic at its core: helping the participant process their place in this moment in history and find purpose and meaning. It must belong ONLY to this person; have intimate + historical depth; emerge from convergence AND productive tension; be beautiful and irreducible. Not generic. Not clinical. Not shallow reassurance. Cannot be repeated for another person. The question must be no more than 2 sentences.
 
-{QUESTION_EXAMPLES_FOR_DECIDE.strip()}
+{examples}
 
 chosen_asker must be exactly one id from askers.
 next_question: 1-2 sentences, only for this person's words, not reusable, not clinical.
@@ -161,6 +159,15 @@ If locale is es: write a new Spanish question in this spirit; do not translate a
 Do not quote notes. Do not explain. Do not use markdown. Output ONLY the JSON object specified above.
 """
 
+DECIDE_VOICE_BULLETS_LEGACY = """- arabi: what is already opening in them; the in-between place where life is happening now; longing that points beyond itself; when widening that space matters
+- blake: suppressed vision, strange language, image almost visible; when imagination must lead (backup roster)
+- morrison: the clearing — language, omission, what is actually present and unresolved; when clarity without sentimentality matters more than cosmic widening or urgent leap
+- kierkegaard: becoming, chosen life, the opening they stand near; when individual courage and meaning need invitation—not indictment"""
+
+COUNCIL_DECIDE_TEXT = build_decide_text(
+    DECIDE_VOICE_BULLETS_LEGACY, QUESTION_EXAMPLES_FOR_DECIDE.strip()
+)
+
 # Decide must not share the council "think privately" prefix — that prefix teaches essays.
 COUNCIL_DECIDE = [
     {
@@ -170,8 +177,10 @@ COUNCIL_DECIDE = [
     }
 ]
 
-DELTA_FINAL_SYSTEM = build_system("""
-You are Kierkegaard. Given the full session—all hungers on this participant—return THE final question.
+def build_final_text(name: str) -> str:
+    """Final-question prompt tail for a council's chair."""
+    return f"""
+You are {name}. Given the full session—all hungers on this participant—return THE final question.
 
 A door left open, not a summary. Warm, serious, never punitive. Take them at their word. Do not reuse the question examples. Philosophically therapeutic: help them locate purpose and meaning in their life now. Irreducible to this person only. Not clinical therapy. Not greeting-card comfort. Not condemnation. Not a trap. The final question must be no more than 2 sentences.
 
@@ -180,4 +189,7 @@ Never write the words "in this time before", "this time before", or "in the time
 Output ONLY valid JSON:
 - final_question (string)
 - reasoning (string, max 3 sentences)
-""")
+"""
+
+
+DELTA_FINAL_SYSTEM = build_system(build_final_text("Kierkegaard"))

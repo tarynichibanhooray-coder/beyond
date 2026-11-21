@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from pathlib import Path
 
 from agents.council import DISPLAY_NAMES
-from agents.roster import member_profiles_for_roster, parse_roster
+from agents.roster import current_roster, member_profiles_for_roster
 from config import settings
 from models import CouncilTurnResult
 from session import SessionManager
@@ -385,7 +385,7 @@ async def index() -> FileResponse:
 @app.get("/api/council")
 async def council_config(accept_language: str | None = Header(default=None)) -> dict:
     locale = resolve_locale(accept_language)
-    roster = parse_roster()
+    roster = current_roster()
     return {
         "roster": roster,
         "members": localize_member_profiles(member_profiles_for_roster(roster), locale),
@@ -406,7 +406,7 @@ async def start_session(accept_language: str | None = Header(default=None)) -> S
     sm.start_session(initial_question=question)
     session_id = uuid.uuid4().hex
     _SESSIONS[session_id] = _SessionState(sm=sm, question=question, turn=0, locale=locale)
-    roster = parse_roster()
+    roster = list(sm.council_roster)
     return StartResponse(
         session_id=session_id,
         question=question,

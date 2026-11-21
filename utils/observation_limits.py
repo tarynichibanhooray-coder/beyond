@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from council_members import NEW_MEMBER_IDS
+
 _SENTENCE_RE = re.compile(r".+?(?:[.!?]+|[。！？]+)(?=\s|$)", re.DOTALL)
 _CLAUSE_RE = re.compile(r"\s*[—;–]\s*")
 
@@ -38,6 +40,7 @@ DISPLAY_FIELDS = {
     "blake": "vision_read",
     "morrison": "witness_read",
     "kierkegaard": "dread_read",
+    **{member_id: "read" for member_id in NEW_MEMBER_IDS},
 }
 
 

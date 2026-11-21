@@ -2,7 +2,26 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-AskerName = Literal["arabi", "blake", "morrison", "kierkegaard"]
+AskerName = Literal[
+    "arabi",
+    "blake",
+    "morrison",
+    "kierkegaard",
+    "montaigne",
+    "murdoch",
+    "frankl",
+    "spinoza",
+    "leguin",
+    "addams",
+    "hanh",
+    "dubois",
+    "oliver",
+    "fromm",
+    "arendt",
+    "james",
+    "buber",
+    "dewey",
+]
 
 
 class ArabiOutput(BaseModel):
@@ -29,6 +48,15 @@ class KierkegaardReflection(BaseModel):
     dread_read: str
     avoided_choice: str
     leap_pressure: str
+    color_intensity: int = Field(ge=0, le=100)
+
+
+class MemberReflection(BaseModel):
+    """Reflection shape shared by every member added after the original four."""
+
+    read: str
+    note_one: str
+    note_two: str
     color_intensity: int = Field(ge=0, le=100)
 
 
