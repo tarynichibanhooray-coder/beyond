@@ -8,7 +8,7 @@ import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Cookie, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -16,7 +16,8 @@ from pydantic import BaseModel, Field
 from pathlib import Path
 
 from agents.council import DISPLAY_NAMES
-from agents.roster import current_roster, member_profiles_for_roster
+from agents.roster import current_roster, member_profiles_for_roster, roster_for_council
+from council_members import COUNCILS
 from config import settings
 from models import CouncilTurnResult
 from session import SessionManager
@@ -382,10 +383,31 @@ async def index() -> FileResponse:
     )
 
 
+@app.get("/council-test")
+async def council_test_page() -> FileResponse:
+    return FileResponse(
+        ROOT / "static" / "council-test.html",
+        headers={"Cache-Control": NO_STORE},
+    )
+
+
+@app.get("/api/council-test/list")
+async def council_test_list() -> dict:
+    return {
+        "councils": [
+            {"id": c["id"], "name": c["name"], "members": list(c["members"])} for c in COUNCILS
+        ],
+        "current": current_roster(),
+    }
+
+
 @app.get("/api/council")
-async def council_config(accept_language: str | None = Header(default=None)) -> dict:
+async def council_config(
+    accept_language: str | None = Header(default=None),
+    council_test: str | None = Cookie(default=None),
+) -> dict:
     locale = resolve_locale(accept_language)
-    roster = current_roster()
+    roster = roster_for_council(council_test) or current_roster()
     return {
         "roster": roster,
         "members": localize_member_profiles(member_profiles_for_roster(roster), locale),
@@ -394,7 +416,10 @@ async def council_config(accept_language: str | None = Header(default=None)) -> 
 
 
 @app.post("/api/session/start")
-async def start_session(accept_language: str | None = Header(default=None)) -> StartResponse:
+async def start_session(
+    accept_language: str | None = Header(default=None),
+    council_test: str | None = Cookie(default=None),
+) -> StartResponse:
     locale = resolve_locale(accept_language)
     set_budget_locale(locale)
     try:
@@ -402,7 +427,7 @@ async def start_session(accept_language: str | None = Header(default=None)) -> S
     except RuntimeError as exc:
         raise _budget_http_error(locale) from exc
     question = initial_question(locale)
-    sm = SessionManager()
+    sm = SessionManager(council_roster_override=roster_for_council(council_test))
     sm.start_session(initial_question=question)
     session_id = uuid.uuid4().hex
     _SESSIONS[session_id] = _SessionState(sm=sm, question=question, turn=0, locale=locale)

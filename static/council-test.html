@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Council test</title>
+<style>
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #111; color: #eee; }
+  header { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #1b1b1b; border-bottom: 1px solid #333; }
+  select, button { font: inherit; padding: 6px 10px; }
+  #members { color: #aaa; }
+  iframe { width: 100%; height: calc(100vh - 62px); border: 0; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <label for="pick">Council:</label>
+  <select id="pick"></select>
+  <button id="restart" type="button">Restart</button>
+  <span id="members"></span>
+</header>
+<iframe id="app" src="/" title="App"></iframe>
+<script>
+  const pick = document.getElementById("pick");
+  const frame = document.getElementById("app");
+  const membersEl = document.getElementById("members");
+
+  function getCookie() {
+    const m = document.cookie.match(/(?:^|; )council_test=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function setCookie(id) {
+    document.cookie = id
+      ? "council_test=" + encodeURIComponent(id) + "; path=/; SameSite=Lax"
+      : "council_test=; path=/; max-age=0; SameSite=Lax";
+  }
+  async function showMembers() {
+    const res = await fetch("/api/council", { credentials: "same-origin" });
+    const data = await res.json();
+    membersEl.textContent = data.members.map(m => m.glyph + " " + m.name).join("  ·  ");
+  }
+  function restart() {
+    frame.src = "/?t=" + Date.now();
+    showMembers();
+  }
+
+  (async function init() {
+    const res = await fetch("/api/council-test/list");
+    const data = await res.json();
+    const auto = document.createElement("option");
+    auto.value = "";
+    auto.textContent = "Automatic (by the hour)";
+    pick.appendChild(auto);
+    data.councils.forEach((c, i) => {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = (i + 1) + ". " + c.name;
+      pick.appendChild(o);
+    });
+    pick.value = getCookie();
+    pick.addEventListener("change", () => { setCookie(pick.value); restart(); });
+    document.getElementById("restart").addEventListener("click", restart);
+    showMembers();
+  })();
+</script>
+</body>
+</html>

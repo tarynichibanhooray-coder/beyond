@@ -19,7 +19,7 @@ CouncilMemberId = Literal[
     "frankl",
     "spinoza",
     "leguin",
-    "addams",
+    "thoreau",
     "hanh",
     "dubois",
     "oliver",
@@ -27,7 +27,7 @@ CouncilMemberId = Literal[
     "arendt",
     "james",
     "buber",
-    "dewey",
+    "butler",
 ]
 
 LEGACY_MEMBERS: tuple[str, ...] = ("arabi", "blake", "morrison", "kierkegaard")
@@ -182,6 +182,14 @@ def current_roster(now: datetime | None = None) -> list[CouncilMemberId]:
     if settings.council_roster.strip():
         return parse_roster()
     return list(_COUNCILS[rotation_index(now)]["members"])  # type: ignore[return-value]
+
+
+def roster_for_council(council_id: str | None) -> list[CouncilMemberId] | None:
+    """The members of one named council, or None if there is no such council."""
+    for council in _COUNCILS:
+        if council["id"] == council_id:
+            return list(council["members"])  # type: ignore[return-value]
+    return None
 
 
 def display_name(member_id: CouncilMemberId) -> str:

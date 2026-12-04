@@ -7,9 +7,9 @@ import pytest
 
 TRIOS = {
     "examined_life": "montaigne,murdoch,frankl",
-    "freedom": "spinoza,addams,leguin",
+    "freedom": "spinoza,thoreau,leguin",
     "consciousness": "hanh,dubois,oliver",
-    "experience": "buber,james,dewey",
+    "experience": "buber,james,butler",
 }
 
 
@@ -309,10 +309,10 @@ def test_members_are_unique_across_councils_except_blake_backup():
     [
         ("arabi,morrison,kierkegaard", "Kierkegaard"),
         ("montaigne,murdoch,frankl", "Michel de Montaigne"),
-        ("spinoza,addams,leguin", "Baruch Spinoza"),
+        ("spinoza,thoreau,leguin", "Baruch Spinoza"),
         ("hanh,dubois,oliver", "W. E. B. Du Bois"),
         ("fromm,arendt,blake", "Hannah Arendt"),
-        ("buber,james,dewey", "William James"),
+        ("buber,james,butler", "William James"),
     ],
 )
 async def test_final_question_is_written_by_the_chair(monkeypatch, roster, chair_name):
@@ -374,10 +374,10 @@ async def test_original_agents_describe_the_council_they_actually_sit_on(monkeyp
 ROTATION_ORDER = [
     ("arabi", "morrison", "kierkegaard"),
     ("montaigne", "murdoch", "frankl"),
-    ("spinoza", "addams", "leguin"),
+    ("spinoza", "thoreau", "leguin"),
     ("hanh", "dubois", "oliver"),
     ("fromm", "arendt", "blake"),
-    ("buber", "james", "dewey"),
+    ("buber", "james", "butler"),
 ]
 
 
@@ -435,8 +435,8 @@ def test_pinned_roster_overrides_rotation(monkeypatch):
     from agents.roster import current_roster
     from config import settings
 
-    monkeypatch.setattr(settings, "council_roster", "spinoza,addams,leguin")
-    assert current_roster(_mexico_city(0)) == ["spinoza", "addams", "leguin"]
+    monkeypatch.setattr(settings, "council_roster", "spinoza,thoreau,leguin")
+    assert current_roster(_mexico_city(0)) == ["spinoza", "thoreau", "leguin"]
 
 
 def test_session_keeps_its_council_when_the_hour_changes(monkeypatch):

@@ -28,9 +28,10 @@ class SessionManager:
     initial_question: str = ""
     current_question: str = ""
     usage: UsageLedger = field(default_factory=UsageLedger)
+    council_roster_override: list[str] | None = None
 
     def __post_init__(self) -> None:
-        self.council_roster = current_roster()
+        self.council_roster = list(self.council_roster_override or current_roster())
         self._council = AgentCouncil(self.council_roster)
         self._chair = make_chair(self.council_roster)
         self._start_monotonic: float | None = None

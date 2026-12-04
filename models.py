@@ -12,7 +12,7 @@ AskerName = Literal[
     "frankl",
     "spinoza",
     "leguin",
-    "addams",
+    "thoreau",
     "hanh",
     "dubois",
     "oliver",
@@ -20,7 +20,7 @@ AskerName = Literal[
     "arendt",
     "james",
     "buber",
-    "dewey",
+    "butler",
 ]
 
 

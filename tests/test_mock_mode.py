@@ -69,7 +69,7 @@ def test_initial_questions_rotate_in_order_and_wrap():
         for locale in ("en", "es"):
             questions = locale_mod.INITIAL_QUESTIONS[locale]
             locale_mod._INITIAL_QUESTION_INDEX[locale] = 0
-            assert len(questions) == 12
+            assert len(questions) == 22
             assert tuple(locale_mod.initial_question(locale) for _ in questions) == questions
             assert locale_mod.initial_question(locale) == questions[0]
     finally:
