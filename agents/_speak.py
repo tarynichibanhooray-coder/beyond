@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import re
+
 from pydantic import BaseModel, ValidationError
 
 from utils.locale import apply_locale_system, normalize_locale
@@ -14,6 +16,7 @@ from agents._client import (
     parse_json_response,
 )
 from config import settings
+from utils.question_limits import limit_question_sentences
 from models import ConversationLine, TurnContext
 
 
@@ -35,6 +38,14 @@ def parse_speak_line(text: str, locale: str = "en") -> str:
         if line:
             return line
         return FALLBACK_SPEAK_LINE.get(normalize_locale(locale), FALLBACK_SPEAK_LINE["en"])
+
+
+def tidy_spoken_line(text: str, max_sentences: int = 3) -> str:
+    """Plain text, at most max_sentences: no markdown emphasis, as with the original members."""
+    cleaned = re.sub(r"\*+|`+", "", text or "")
+    cleaned = re.sub(r"(?<!\w)_+(.+?)_+(?!\w)", r"\1", cleaned)
+    cleaned = re.sub(r"(?m)^\s*#+\s*", "", cleaned)
+    return limit_question_sentences(cleaned, max_sentences)
 
 
 def _reflections_payload(

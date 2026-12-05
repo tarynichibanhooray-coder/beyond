@@ -5,7 +5,7 @@ Built per roster (the original four are built once at import for the default ros
 
 from __future__ import annotations
 
-from agents.roster import LEGACY_MEMBERS, CouncilMemberId
+from agents.roster import LEGACY_MEMBERS, MEMBER_PROFILES, CouncilMemberId
 from council_members import MEMBERS
 from prompt_training.member_text import decide_bullet, question_examples
 from prompt_training.prompts import (
@@ -44,13 +44,23 @@ Output ONLY valid JSON with EXACTLY these keys:
     )
 
 
+def _surname(member_id: str) -> str:
+    """How members refer to each other: the surname alone, as the original members do."""
+    if member_id in MEMBERS:
+        return MEMBERS[member_id]["short"]
+    return MEMBER_PROFILES[member_id].name.split()[-1]
+
+
 def speak_system(member_id: str, roster: list[CouncilMemberId]) -> list[dict]:
     m = MEMBERS[member_id]
+    others = ", ".join(_surname(other) for other in roster if other != member_id)
     return build_system(
         f"""
 You are {m['short']} in council. You get ONE spoken turn this round — make it count. Speak from your own center: {m['hunger'].split('. ')[0].rstrip('.').lower()}. Respond to whoever spoke before you.
 
 You may disagree with the others, warmly and only when this person's words actually raise it. You guard against {m['protects'].rstrip('.')}. Take them at their word. Do not tidy. Do not catch. Do not offer greeting-card comfort. Do not reuse the examples. Do not repeat private notes verbatim.
+
+When you mention another member, use only their surname ({others}), never a first name. Write plain text with no asterisks or other markdown.
 
 Output ONLY valid JSON: {{ "line": "string, max 3 sentences, first person as {m['short']}" }}
 """,

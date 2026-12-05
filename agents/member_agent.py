@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from agents._client import create_message, get_anthropic_client, parse_json_response
 from agents._reflect_coerce import coerce_member_reflect
-from agents._speak import call_speak, speak_user_block
+from agents._speak import call_speak, speak_user_block, tidy_spoken_line
 from agents.roster import CouncilMemberId
 from config import settings
 from council_members import MEMBERS
@@ -110,12 +110,14 @@ class MemberAgent:
         user = speak_user_block(ctx, self.member_id, reflections, conversation)
 
         def _call() -> str:
-            return call_speak(
-                self._speak_system,
-                user,
-                label=f"{self.member_id}.speak",
-                max_tokens=350,
-                locale=ctx.locale,
+            return tidy_spoken_line(
+                call_speak(
+                    self._speak_system,
+                    user,
+                    label=f"{self.member_id}.speak",
+                    max_tokens=350,
+                    locale=ctx.locale,
+                )
             )
 
         return await asyncio.to_thread(_call)

@@ -1442,7 +1442,8 @@
 
         const line = document.createElement("div");
         const who = getSpeakerLabel(entry.speaker);
-        line.className = "conv-line line-speaking line-" + (entry.speaker || "");
+        const speakerSeat = councilMembers.find((m) => m.id === entry.speaker);
+        line.className = "conv-line line-speaking line-" + (speakerSeat ? speakerSeat.css_class : (entry.speaker || ""));
         line.innerHTML =
           "<strong>" + escapeHtml(who) + "</strong> " +
           "<span class=\"line-text\"></span>";

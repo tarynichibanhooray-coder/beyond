@@ -138,7 +138,7 @@ def _render_turn(
         speaker = entry.get("speaker") or ""
         label = display_label(speaker) if speaker in MEMBER_PROFILES else speaker
         conversation_lines.append(
-            f'<div class="conv-line line-{_esc(speaker)}">'
+            f'<div class="conv-line line-{_esc(member_map.get(speaker, {}).get("css_class") or speaker)}">'
             f"<strong>{_esc(label)}</strong> {_esc(entry.get('text', ''))}</div>"
         )
 

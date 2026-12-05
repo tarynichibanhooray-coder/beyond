@@ -470,3 +470,17 @@ def test_start_response_reports_the_sessions_own_council(monkeypatch):
     start = client.post("/api/session/start", headers={"Accept-Language": "en"}).json()
     assert start["council_roster"] == list(ROTATION_ORDER[3])
     assert [m["id"] for m in start["council"]] == list(ROTATION_ORDER[3])
+
+
+def test_spoken_lines_are_plain_and_capped():
+    from agents._speak import tidy_spoken_line
+
+    text = "Viktor says *learn* now. Second one. Third? Fourth sentence here. Fifth."
+    assert tidy_spoken_line(text) == "Viktor says learn now. Second one. Third?"
+
+
+def test_speak_prompt_names_others_by_surname():
+    from prompt_training.member_prompts import speak_system
+
+    text = speak_system("fromm", ["fromm", "arendt", "blake"])[-1]["text"]
+    assert "(Arendt, Blake)" in text
