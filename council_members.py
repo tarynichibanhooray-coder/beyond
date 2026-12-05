@@ -313,8 +313,8 @@ MEMBERS: dict[str, dict] = {'montaigne': {'name': 'Michel de Montaigne',
              'short': 'Thoreau',
              'glyph': 'Ψ',
              'years': '1817–1862',
-             'role_en': 'Naturalist of the Deliberate Life',
-             'role_es': 'Naturalista de la vida deliberada',
+             'role_en': 'Transcendental Essayist and Naturalist',
+             'role_es': 'Ensayista trascendentalista y naturalista',
              'bio_pro_en': ('American essayist and naturalist who lived two years at Walden Pond, '
                            'spoke out against slavery when his town would not, spent a night in '
                            'jail rather than pay a tax that upheld it, and defended John Brown '
