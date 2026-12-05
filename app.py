@@ -17,7 +17,7 @@ from pathlib import Path
 
 from agents.council import DISPLAY_NAMES
 from agents.roster import current_roster, member_profiles_for_roster, roster_for_council
-from council_members import COUNCILS
+from council_members import COUNCILS, MEMBERS
 from config import settings
 from models import CouncilTurnResult
 from session import SessionManager
@@ -383,6 +383,19 @@ async def index() -> FileResponse:
     )
 
 
+_LAST_NAMES = {
+    "arabi": "Ibn Arabi",
+    "blake": "Blake",
+    "morrison": "Morrison",
+    "kierkegaard": "Kierkegaard",
+    "hanh": "Hanh",
+}
+
+
+def _last_name(member_id: str) -> str:
+    return _LAST_NAMES.get(member_id) or MEMBERS[member_id]["short"]
+
+
 @app.get("/council-test")
 async def council_test_page() -> FileResponse:
     return FileResponse(
@@ -395,7 +408,8 @@ async def council_test_page() -> FileResponse:
 async def council_test_list() -> dict:
     return {
         "councils": [
-            {"id": c["id"], "name": c["name"], "members": list(c["members"])} for c in COUNCILS
+            {"id": c["id"], "label": " · ".join(_last_name(m) for m in c["members"])}
+            for c in COUNCILS
         ],
         "current": current_roster(),
     }

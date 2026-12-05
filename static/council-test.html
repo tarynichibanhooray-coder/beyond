@@ -55,7 +55,7 @@
     data.councils.forEach((c, i) => {
       const o = document.createElement("option");
       o.value = c.id;
-      o.textContent = (i + 1) + ". " + c.name;
+      o.textContent = (i + 1) + ". " + c.label;
       pick.appendChild(o);
     });
     pick.value = getCookie();
